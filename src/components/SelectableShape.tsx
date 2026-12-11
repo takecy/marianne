@@ -9,6 +9,7 @@ import {
   strokeWidthToScreen,
 } from "@/lib/imageFit";
 import type { FitRect, Size as FitSize } from "@/lib/imageFit";
+import { isAltHeld } from "@/lib/altDrag";
 import { mosaicPixelSize } from "@/lib/mosaicStrength";
 import { cloneShapeAt } from "@/lib/shapeClipboard";
 import type { LoadedImage } from "@/types/image";
@@ -93,7 +94,7 @@ export function SelectableShape(props: SelectableShapeProps) {
   }, [shape.id, registerNode]);
 
   // Hide the ghost the moment the user releases Alt mid-drag. The drag-end
-  // branch still uses altAtStart AND event.evt.altKey, so releasing Alt
+  // branch still uses altAtStart AND isAltHeld(event.evt), so releasing Alt
   // naturally falls into the move branch. The listener is only installed
   // while the ghost is visible, so there is no global leak.
   useEffect(() => {
@@ -148,8 +149,8 @@ export function SelectableShape(props: SelectableShapeProps) {
           strokeWidth={strokeWidth}
           lineJoin="round"
           onDragStart={(event: KonvaEventObject<DragEvent>) => {
-            altAtStartRef.current = event.evt.altKey;
-            if (event.evt.altKey) {
+            altAtStartRef.current = isAltHeld(event.evt);
+            if (isAltHeld(event.evt)) {
               setShowAltDragGhost(true);
             }
           }}
@@ -159,7 +160,7 @@ export function SelectableShape(props: SelectableShapeProps) {
             setShowAltDragGhost(false);
             const node = event.target;
             const imgPt = screenToImage({ x: node.x(), y: node.y() }, fit, imageSize);
-            if (altAtStart && event.evt.altKey) {
+            if (altAtStart && isAltHeld(event.evt)) {
               // Option+drag duplicate: clone at drop point, leave source put.
               // Reset the Konva node back to the source's screen position
               // because the store never changed for the source — React will
@@ -253,8 +254,8 @@ export function SelectableShape(props: SelectableShapeProps) {
           shadowOffsetX={TEXT_SHADOW_OFFSET_X * fontSizeRatio * fontScale}
           shadowOffsetY={TEXT_SHADOW_OFFSET_Y * fontSizeRatio * fontScale}
           onDragStart={(event: KonvaEventObject<DragEvent>) => {
-            altAtStartRef.current = event.evt.altKey;
-            if (event.evt.altKey) {
+            altAtStartRef.current = isAltHeld(event.evt);
+            if (isAltHeld(event.evt)) {
               setShowAltDragGhost(true);
             }
           }}
@@ -264,7 +265,7 @@ export function SelectableShape(props: SelectableShapeProps) {
             setShowAltDragGhost(false);
             const node = event.target;
             const imgPt = screenToImage({ x: node.x(), y: node.y() }, fit, imageSize);
-            if (altAtStart && event.evt.altKey) {
+            if (altAtStart && isAltHeld(event.evt)) {
               const cloned = cloneShapeAt(shape, imgPt, imageSize);
               onAddShape(cloned);
               onSelect(cloned.id);
@@ -363,8 +364,8 @@ export function SelectableShape(props: SelectableShapeProps) {
         onClick={handleSelect}
         onTap={handleSelect}
         onDragStart={(event: KonvaEventObject<DragEvent>) => {
-          altAtStartRef.current = event.evt.altKey;
-          if (event.evt.altKey) {
+          altAtStartRef.current = isAltHeld(event.evt);
+          if (isAltHeld(event.evt)) {
             setShowAltDragGhost(true);
           }
         }}
@@ -374,7 +375,7 @@ export function SelectableShape(props: SelectableShapeProps) {
           setShowAltDragGhost(false);
           const node = event.target;
           const imgPt = screenToImage({ x: node.x(), y: node.y() }, fit, imageSize);
-          if (altAtStart && event.evt.altKey) {
+          if (altAtStart && isAltHeld(event.evt)) {
             const cloned = cloneShapeAt(shape, imgPt, imageSize);
             onAddShape(cloned);
             onSelect(cloned.id);

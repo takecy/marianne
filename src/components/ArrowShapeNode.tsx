@@ -14,6 +14,7 @@ import {
   ARROW_NECK_LENGTH,
   ARROW_TAIL_HALF_WIDTH,
 } from "@/constants/shape";
+import { isAltHeld } from "@/lib/altDrag";
 import { computeArrowPolygon } from "@/lib/arrowGeometry";
 import type { ArrowEndpoint } from "@/lib/arrowHandleDrag";
 import { commitArrowEndpoint, previewArrowPolygon } from "@/lib/arrowHandleDrag";
@@ -76,7 +77,7 @@ export function ArrowShapeNode(props: ArrowShapeNodeProps) {
   }, [shape.id, registerNode]);
 
   // Hide the ghost the moment the user releases Alt mid-drag. The drag-end
-  // branch still uses altAtStart AND event.evt.altKey, so releasing Alt
+  // branch still uses altAtStart AND isAltHeld(event.evt), so releasing Alt
   // naturally falls into the move branch. The listener is only installed
   // while the ghost is visible.
   useEffect(() => {
@@ -160,8 +161,8 @@ export function ArrowShapeNode(props: ArrowShapeNodeProps) {
         shadowOffsetX={1 * arrowScale}
         shadowOffsetY={2 * arrowScale}
         onDragStart={(event: KonvaEventObject<DragEvent>) => {
-          altAtStartRef.current = event.evt.altKey;
-          if (event.evt.altKey) {
+          altAtStartRef.current = isAltHeld(event.evt);
+          if (isAltHeld(event.evt)) {
             setShowAltDragGhost(true);
           }
         }}
@@ -190,7 +191,7 @@ export function ArrowShapeNode(props: ArrowShapeNodeProps) {
             fit,
             imageSize,
           );
-          if (altAtStart && event.evt.altKey) {
+          if (altAtStart && isAltHeld(event.evt)) {
             // Option+drag duplicate. cloneShapeAt anchors the new from-endpoint
             // at the drop and preserves the original to-from delta so direction
             // and length stay intact. Reset the Line's translation offset back
