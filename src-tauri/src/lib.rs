@@ -283,8 +283,7 @@ pub fn run() {
             let menubar_icon = Image::from_path(&menubar_icon_path)?;
 
             let _tray = TrayIconBuilder::new()
-                .icon(menubar_icon)
-                .icon_as_template(true)
+                .icon_templated(menubar_icon)
                 .menu(&tray_menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
